@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPJIMR Notion Workspace</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf9f7;
+  --bg2:#f3f1ed;
+  --bg3:#eceae4;
+  --border:#e2dfd8;
+  --border2:#ccc9c1;
+  --text:#1a1917;
+  --text2:#6b6860;
+  --text3:#a8a59e;
+  --accent:#2d5a3d;
+  --accent2:#e8f0eb;
+  --accent3:#c8dccf;
+  --red:#c0392b;
+  --red2:#fdf0ee;
+  --amber:#b8860b;
+  --amber2:#fdf6e3;
+  --blue:#1a4a6b;
+  --blue2:#e8f0f8;
+  --purple:#5b3f8a;
+  --purple2:#f0ebf8;
+  --serif:'Lora',Georgia,serif;
+  --sans:'Geist',system-ui,sans-serif;
+  --mono:'Geist Mono',monospace;
+  --r:8px;
+  --r2:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:220px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.sidebar-top{padding:16px 12px 8px;border-bottom:1px solid var(--border)}
+.ws-name{font-size:13px;font-weight:500;color:var(--text);display:flex;align-items:center;gap:7px}
+.ws-dot{width:18px;height:18px;background:var(--accent);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;flex-shrink:0}
+.sidebar-nav{flex:1;overflow-y:auto;padding:8px 0}
+.nav-section{padding:6px 12px 2px;font-size:10px;font-weight:500;color:var(--text3);letter-spacing:.07em;text-transform:uppercase;margin-top:4px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:6px 12px;cursor:pointer;border-radius:6px;margin:1px 6px;transition:background .12s;color:var(--text2);font-size:13px;user-select:none}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--bg3);color:var(--text);font-weight:500}
+.nav-icon{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.nav-sub{padding-left:26px;font-size:12px;color:var(--text3)}
+.nav-sub.active{color:var(--text2);font-weight:500}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.page{display:none;padding:48px 64px 80px;max-width:860px;width:100%;margin:0 auto;animation:fadeIn .2s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* PAGE ELEMENTS */
+.page-icon{font-size:48px;margin-bottom:12px;display:block}
+.page-title{font-family:var(--serif);font-size:36px;font-weight:400;color:var(--text);line-height:1.2;margin-bottom:6px}
+.page-sub{font-size:14px;color:var(--text2);margin-bottom:32px}
+.page-sub a{color:var(--accent);text-decoration:none}
+
+hr.divider{border:none;border-top:1px solid var(--border);margin:28px 0}
+
+/* STAT CARDS */
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:28px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.stat-val{font-family:var(--serif);font-size:26px;color:var(--text);line-height:1}
+.stat-lbl{font-size:11px;color:var(--text3);margin-top:4px;font-family:var(--mono)}
+
+/* SECTION HEADING */
+.sec-h{font-size:11px;font-weight:500;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;margin-top:28px}
+.sec-h:first-of-type{margin-top:0}
+
+/* GOAL CARDS */
+.goals-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:28px}
+.goal-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 12px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.goal-card:hover{border-color:var(--border2);background:var(--bg3)}
+.goal-emoji{font-size:22px;display:block;margin-bottom:6px}
+.goal-name{font-size:11px;font-weight:500;color:var(--text);line-height:1.3}
+.goal-sub{font-size:10px;color:var(--text3);margin-top:3px}
+
+/* TODO */
+.todo-list{display:flex;flex-direction:column;gap:4px}
+.todo-item{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:background .12s}
+.todo-item:hover{background:var(--bg3)}
+.todo-item.done .todo-text{text-decoration:line-through;color:var(--text3)}
+.todo-cb{width:16px;height:16px;border:1.5px solid var(--border2);border-radius:4px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .12s}
+.todo-item.done .todo-cb{background:var(--accent);border-color:var(--accent)}
+.todo-item.done .todo-cb::after{content:'✓';font-size:9px;color:#fff}
+.todo-text{font-size:13px;color:var(--text);flex:1}
+.todo-tag{font-size:10px;padding:1px 7px;border-radius:10px;font-weight:500;flex-shrink:0;align-self:center}
+.tag-g{background:var(--accent2);color:var(--accent)}
+.tag-a{background:var(--amber2);color:var(--amber)}
+.tag-b{background:var(--blue2);color:var(--blue)}
+.tag-r{background:var(--red2);color:var(--red)}
+.tag-p{background:var(--purple2);color:var(--purple)}
+
+/* TABLES */
+.data-table{width:100%;border-collapse:collapse;font-size:13px}
+.data-table th{text-align:left;padding:8px 12px;border-bottom:1px solid var(--border);font-size:11px;font-weight:500;color:var(--text3);font-family:var(--mono);letter-spacing:.04em}
+.data-table td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:top}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--bg2)}
+.table-wrap{border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;margin-bottom:16px}
+
+/* CARDS */
+.card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:16px 18px;cursor:pointer;transition:border-color .15s}
+.card:hover{border-color:var(--border2)}
+.card-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.card-icon{font-size:18px}
+.card-title{font-size:14px;font-weight:500;color:var(--text)}
+.card-desc{font-size:12px;color:var(--text2);line-height:1.5}
+.card-meta{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+
+/* STATUS PILLS */
+.pill{display:inline-block;font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px}
+.pill-g{background:var(--accent2);color:var(--accent)}
+.pill-a{background:var(--amber2);color:var(--amber)}
+.pill-b{background:var(--blue2);color:var(--blue)}
+.pill-r{background:var(--red2);color:var(--red)}
+.pill-p{background:var(--purple2);color:var(--purple)}
+.pill-gray{background:var(--bg3);color:var(--text2)}
+
+/* CALLOUT */
+.callout{display:flex;gap:12px;background:var(--accent2);border:1px solid var(--accent3);border-radius:var(--r);padding:12px 14px;margin-bottom:16px}
+.callout-icon{font-size:16px;flex-shrink:0}
+.callout-text{font-size:13px;color:var(--accent);line-height:1.55}
+.callout-text strong{font-weight:500}
+
+/* TEXT BLOCKS */
+.text-block{font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:16px}
+.h2{font-family:var(--serif);font-size:20px;font-weight:400;color:var(--text);margin-bottom:8px;margin-top:24px}
+.h3{font-size:14px;font-weight:500;color:var(--text);margin-bottom:6px;margin-top:20px}
+
+/* PROGRESS */
+.progress-wrap{margin-bottom:16px}
+.progress-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.progress-label{font-size:12px;color:var(--text2);width:120px;flex-shrink:0}
+.progress-bar-bg{flex:1;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.progress-bar{height:100%;background:var(--accent);border-radius:2px;transition:width .3s}
+.progress-val{font-size:11px;color:var(--text3);font-family:var(--mono);width:32px;text-align:right}
+
+/* COURSE CARD */
+.course-list{display:flex;flex-direction:column;gap:6px}
+.course-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:background .12s}
+.course-item:hover{background:var(--bg3)}
+.course-code{font-family:var(--mono);font-size:11px;color:var(--text3);width:60px;flex-shrink:0}
+.course-name{font-size:13px;font-weight:500;color:var(--text);flex:1}
+.course-prof{font-size:12px;color:var(--text2)}
+
+/* NETWORK TABLE */
+.warmth-hot{color:var(--red);font-weight:500}
+.warmth-warm{color:var(--amber);font-weight:500}
+.warmth-cold{color:var(--blue)}
+
+/* INPUT */
+.add-row{display:flex;gap:8px;margin-top:10px}
+.add-input{flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:var(--r);font-family:var(--sans);font-size:13px;background:var(--bg);color:var(--text);outline:none;transition:border-color .15s}
+.add-input:focus{border-color:var(--accent)}
+.add-btn{padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:var(--r);font-family:var(--sans);font-size:13px;cursor:pointer;font-weight:500;transition:opacity .15s}
+.add-btn:hover{opacity:.85}
+
+/* INLINE CALLOUT BANNER */
+.banner{background:var(--bg2);border-left:3px solid var(--accent);padding:10px 14px;border-radius:0 var(--r) var(--r) 0;margin-bottom:12px;font-size:13px;color:var(--text2)}
+.banner strong{color:var(--text);font-weight:500}
+
+/* PHASE BADGE */
+.phase-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:500;margin-bottom:20px}
+
+/* QUICK ACTIONS */
+.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:20px}
+.quick-btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);cursor:pointer;transition:all .12s;text-align:center}
+.quick-btn:hover{background:var(--bg3);border-color:var(--border2)}
+.quick-btn-icon{font-size:20px}
+.quick-btn-label{font-size:11px;font-weight:500;color:var(--text2)}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-top">
+    <div class="ws-name">
+      <div class="ws-dot">S</div>
+      <span>SPJIMR 2025–27</span>
+    </div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-item active" onclick="nav('home')">
+      <span class="nav-icon">🏠</span> Home
+    </div>
+    <div class="nav-item" onclick="nav('todo')">
+      <span class="nav-icon">✅</span> To-Do
+    </div>
+
+    <div class="nav-section">Academics</div>
+    <div class="nav-item" onclick="nav('academics')">
+      <span class="nav-icon">📚</span> Academics Hub
+    </div>
+    <div class="nav-item nav-sub" onclick="nav('courses')">
+      <span class="nav-icon">📖</span> Courses
+    </div>
+    <div class="nav-item nav-sub" onclick="nav('notes')">
+      <span class="nav-icon">📝</span> Notes
+    </div>
+    <div class="nav-item nav-sub" onclick="nav('assignments')">
+      <span class="nav-icon">📋</span> Assignments
+    </div>
+    <div class="nav-item nav-sub" onclick="nav('prereads')">
+      <span class="nav-icon">📄</span> Pre-reads
+    </div>
+
+    <div class="nav-section">Activities</div>
+    <div class="nav-item" onclick="nav('cases')">
+      <span class="nav-icon">🏆</span> Case Competitions
+    </div>
+    <div class="nav-item" onclick="nav('network')">
+      <span class="nav-icon">🤝</span> Networking
+    </div>
+    <div class="nav-item" onclick="nav('brand')">
+      <span class="nav-icon">📣</span> Personal Brand
+    </div>
+    <div class="nav-item" onclick="nav('exchange')">
+      <span class="nav-icon">✈️</span> Exchange
+    </div>
+
+    <div class="nav-section">Prep</div>
+    <div class="nav-item" onclick="nav('preptrack')">
+      <span class="nav-icon">🗓</span> Pre-program Prep
+    </div>
+    <div class="nav-item" onclick="nav('health')">
+      <span class="nav-icon">💪</span> Health & Habits
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+<!-- ═══════ HOME ═══════ -->
+<div class="page active" id="page-home">
+  <span class="page-icon">🎯</span>
+  <h1 class="page-title">Good morning.</h1>
+  <p class="page-sub">PGDM Marketing · SPJIMR · 2025–2027 &nbsp;·&nbsp; <a onclick="nav('preptrack')">Phase 1: Foundation in progress →</a></p>
+
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-val" id="countdown">83</div>
+      <div class="stat-lbl">days to Jun 22</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">5</div>
+      <div class="stat-lbl">goals active</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">0/4</div>
+      <div class="stat-lbl">today done</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">Wk 1</div>
+      <div class="stat-lbl">of prep</div>
+    </div>
+  </div>
+
+  <div class="sec-h">My 5 goals for PGDM</div>
+  <div class="goals-grid">
+    <div class="goal-card" onclick="nav('cases')">
+      <span class="goal-emoji">🎯</span>
+      <div class="goal-name">Consulting</div>
+      <div class="goal-sub">MBB / Big 4</div>
+    </div>
+    <div class="goal-card" onclick="nav('exchange')">
+      <span class="goal-emoji">✈️</span>
+      <div class="goal-name">Exchange</div>
+      <div class="goal-sub">Semester abroad</div>
+    </div>
+    <div class="goal-card" onclick="nav('brand')">
+      <span class="goal-emoji">📣</span>
+      <div class="goal-name">Personal Brand</div>
+      <div class="goal-sub">LinkedIn + content</div>
+    </div>
+    <div class="goal-card" onclick="nav('health')">
+      <span class="goal-emoji">💪</span>
+      <div class="goal-name">Physical Health</div>
+      <div class="goal-sub">Consistent routine</div>
+    </div>
+    <div class="goal-card" onclick="nav('network')">
+      <span class="goal-emoji">🤝</span>
+      <div class="goal-name">Network</div>
+      <div class="goal-sub">200+ strong ties</div>
+    </div>
+  </div>
+
+  <div class="sec-h">Today's to-do</div>
+  <div class="todo-list" id="home-todos">
+    <div class="todo-item" onclick="toggleTodo(this)">
+      <div class="todo-cb"></div>
+      <div class="todo-text">Morning read — Rumelt ch 3–4</div>
+      <span class="todo-tag tag-g">Prep</span>
+    </div>
+    <div class="todo-item" onclick="toggleTodo(this)">
+      <div class="todo-cb"></div>
+      <div class="todo-text">Deep work — STP exercise (2 hrs)</div>
+      <span class="todo-tag tag-g">Prep</span>
+    </div>
+    <div class="todo-item" onclick="toggleTodo(this)">
+      <div class="todo-cb"></div>
+      <div class="todo-text">Draft LinkedIn post #1</div>
+      <span class="todo-tag tag-p">Brand</span>
+    </div>
+    <div class="todo-item" onclick="toggleTodo(this)">
+      <div class="todo-cb"></div>
+      <div class="todo-text">Evening Notion log (10 min)</div>
+      <span class="todo-tag tag-b">Habits</span>
+    </div>
+  </div>
+  <div style="margin-top:10px">
+    <span onclick="nav('todo')" style="font-size:12px;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:3px">View full to-do list →</span>
+  </div>
+
+  <hr class="divider">
+
+  <div class="sec-h">Quick navigate</div>
+  <div class="quick-grid">
+    <div class="quick-btn" onclick="nav('academics')">
+      <span class="quick-btn-icon">📚</span>
+      <span class="quick-btn-label">Academics Hub</span>
+    </div>
+    <div class="quick-btn" onclick="nav('cases')">
+      <span class="quick-btn-icon">🏆</span>
+      <span class="quick-btn-label">Case Comps</span>
+    </div>
+    <div class="quick-btn" onclick="nav('network')">
+      <span class="quick-btn-icon">🤝</span>
+      <span class="quick-btn-label">Networking</span>
+    </div>
+    <div class="quick-btn" onclick="nav('brand')">
+      <span class="quick-btn-icon">📣</span>
+      <span class="quick-btn-label">Personal Brand</span>
+    </div>
+    <div class="quick-btn" onclick="nav('exchange')">
+      <span class="quick-btn-icon">✈️</span>
+      <span class="quick-btn-label">Exchange</span>
+    </div>
+    <div class="quick-btn" onclick="nav('preptrack')">
+      <span class="quick-btn-icon">🗓</span>
+      <span class="quick-btn-label">Prep Tracker</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ TO-DO ═══════ -->
+<div class="page" id="page-todo">
+  <span class="page-icon">✅</span>
+  <h1 class="page-title">To-Do</h1>
+  <p class="page-sub">All tasks across all areas — add, check off, and clear daily.</p>
+
+  <div class="add-row" style="margin-bottom:20px">
+    <input class="add-input" id="todo-input" placeholder="Add a task… (press Enter)" onkeydown="if(event.key==='Enter')addTodo()">
+    <select class="add-input" id="todo-tag-sel" style="max-width:120px">
+      <option value="tag-g">Prep</option>
+      <option value="tag-b">Habits</option>
+      <option value="tag-a">Academic</option>
+      <option value="tag-p">Brand</option>
+      <option value="tag-r">Deadline</option>
+    </select>
+    <button class="add-btn" onclick="addTodo()">Add</button>
+  </div>
+
+  <div class="sec-h">Today</div>
+  <div class="todo-list" id="all-todos">
+    <div class="todo-item" onclick="toggleTodo(this)">
+      <div class="todo-cb"></div><div class="todo-text">Morning read — Rumelt ch 3–4</div><span class="todo-tag tag-g">Prep</span>
+    </div>
+    <div class="todo-item" onclick="toggleTodo(this)">
+      <div class="todo-cb"></div><div class="todo-text">Deep work — STP exercise (2 hrs)</div><span class="todo-tag tag-g">Prep</span>
+    </div>
+    <div class="todo-item" onclick="toggleTodo(this)">
+      <div class="todo-cb"></div><div class="todo-text">Draft LinkedIn post #1</div><span class="todo-tag tag-p">Brand</span>
+    </div>
+    <div class="todo-item" onclick="toggleTodo(this)">
+      <div class="todo-cb"></div><div class="todo-text">Evening Notion log (10 min)</div><span class="todo-tag tag-b">Habits</span>
+    </div>
+    <div class="todo-item" onclick="toggleTodo(this)">
+      <div class="todo-cb"></div><div class="todo-text">Message 1 SPJIMR alumnus on LinkedIn</div><span class="todo-tag tag-b">Network</span>
+    </div>
+  </div>
+
+  <div class="sec-h" style="margin-top:24px">Upcoming</div>
+  <div class="todo-list">
+    <div class="todo-item" onclick="toggleTodo(this)">
+      <div class="todo-cb"></div><div class="todo-text">Finish Rumelt (by Apr 7)</div><span class="todo-tag tag-g">Prep</span>
+    </div>
+    <div class="todo-item" onclick="toggleTodo(this)">
+      <div class="todo-cb"></div><div class="todo-text">Publish LinkedIn post #1 (by Apr 11)</div><span class="todo-tag tag-p">Brand</span>
+    </div>
+    <div class="todo-item" onclick="toggleTodo(this)">
+      <div class="todo-cb"></div><div class="todo-text">Complete exchange university shortlist (by May 15)</div><span class="todo-tag tag-b">Exchange</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ ACADEMICS HUB ═══════ -->
+<div class="page" id="page-academics">
+  <span class="page-icon">📚</span>
+  <h1 class="page-title">Academics Hub</h1>
+  <p class="page-sub">Everything academic in one place — courses, notes, assignments, pre-reads.</p>
+
+  <div class="callout">
+    <span class="callout-icon">💡</span>
+    <div class="callout-text"><strong>Program structure:</strong> PGDM Marketing at SPJIMR is 2 years / 4 terms. Terms 1–2 are core curriculum. Terms 3–4 are marketing electives + specialisation. Term 5 (or equivalent) may include exchange.</div>
+  </div>
+
+  <div class="sec-h">Navigate academics</div>
+  <div class="card-grid">
+    <div class="card" onclick="nav('courses')">
+      <div class="card-top"><span class="card-icon">📖</span><span class="card-title">Courses</span></div>
+      <div class="card-desc">All subjects across both years — syllabus, professor, schedule, and outline per course.</div>
+      <div class="card-meta"><span class="pill pill-g">4 terms</span><span class="pill pill-gray">Core + electives</span></div>
+    </div>
+    <div class="card" onclick="nav('notes')">
+      <div class="card-top"><span class="card-icon">📝</span><span class="card-title">Class Notes</span></div>
+      <div class="card-desc">Session-by-session notes organised by course. Write here during or right after class.</div>
+      <div class="card-meta"><span class="pill pill-b">By session</span></div>
+    </div>
+    <div class="card" onclick="nav('assignments')">
+      <div class="card-top"><span class="card-icon">📋</span><span class="card-title">Assignments & Projects</span></div>
+      <div class="card-desc">Track every assignment, group project, quiz, and submission with deadlines and status.</div>
+      <div class="card-meta"><span class="pill pill-r">Due date tracker</span></div>
+    </div>
+    <div class="card" onclick="nav('prereads')">
+      <div class="card-top"><span class="card-icon">📄</span><span class="card-title">Pre-reads & Cases</span></div>
+      <div class="card-desc">Case studies and pre-reads with your notes and key takeaways before each session.</div>
+      <div class="card-meta"><span class="pill pill-a">Case prep</span></div>
+    </div>
+  </div>
+
+  <div class="sec-h">Term overview</div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Term</th><th>Period</th><th>Focus</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Term 1</td><td>Jun – Sep 2025</td><td>Core — Strategy, Finance, Marketing Fundamentals, OB</td><td><span class="pill pill-a">Upcoming</span></td></tr>
+        <tr><td>Term 2</td><td>Sep – Dec 2025</td><td>Core — Consumer Behaviour, Research Methods, Brand Mgmt</td><td><span class="pill pill-gray">Not started</span></td></tr>
+        <tr><td>Term 3</td><td>Jan – Apr 2026</td><td>Electives — Consulting, Digital, B2B, International Mktg</td><td><span class="pill pill-gray">Not started</span></td></tr>
+        <tr><td>Term 4</td><td>Apr – Jun 2026</td><td>Specialisation + Exchange (if applicable)</td><td><span class="pill pill-gray">Not started</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════ COURSES ═══════ -->
+<div class="page" id="page-courses">
+  <span class="page-icon">📖</span>
+  <h1 class="page-title">Courses</h1>
+  <p class="page-sub">All subjects, professors, and outlines — one row per course. Click to expand and add notes.</p>
+
+  <div class="sec-h">Term 1 — Core (Jun–Sep 2025)</div>
+  <div class="course-list">
+    <div class="course-item" onclick="nav('notes')">
+      <span class="course-code">MKT101</span>
+      <span class="course-name">Marketing Management</span>
+      <span class="course-prof">TBD · Core</span>
+      <span class="pill pill-a">Term 1</span>
+    </div>
+    <div class="course-item" onclick="nav('notes')">
+      <span class="course-code">STR101</span>
+      <span class="course-name">Business Strategy</span>
+      <span class="course-prof">TBD · Core</span>
+      <span class="pill pill-a">Term 1</span>
+    </div>
+    <div class="course-item" onclick="nav('notes')">
+      <span class="course-code">FIN101</span>
+      <span class="course-name">Financial Accounting</span>
+      <span class="course-prof">TBD · Core</span>
+      <span class="pill pill-a">Term 1</span>
+    </div>
+    <div class="course-item" onclick="nav('notes')">
+      <span class="course-code">OB101</span>
+      <span class="course-name">Organisational Behaviour</span>
+      <span class="course-prof">TBD · Core</span>
+      <span class="pill pill-a">Term 1</span>
+    </div>
+    <div class="course-item" onclick="nav('notes')">
+      <span class="course-code">QM101</span>
+      <span class="course-name">Quantitative Methods</span>
+      <span class="course-prof">TBD · Core</span>
+      <span class="pill pill-a">Term 1</span>
+    </div>
+    <div class="course-item" onclick="nav('notes')">
+      <span class="course-code">ECO101</span>
+      <span class="course-name">Managerial Economics</span>
+      <span class="course-prof">TBD · Core</span>
+      <span class="pill pill-a">Term 1</span>
+    </div>
+  </div>
+
+  <div class="sec-h">Term 2 — Core (Sep–Dec 2025)</div>
+  <div class="course-list">
+    <div class="course-item">
+      <span class="course-code">MKT201</span>
+      <span class="course-name">Consumer Behaviour</span>
+      <span class="course-prof">TBD · Core</span>
+      <span class="pill pill-gray">Term 2</span>
+    </div>
+    <div class="course-item">
+      <span class="course-code">MKT202</span>
+      <span class="course-name">Marketing Research</span>
+      <span class="course-prof">TBD · Core</span>
+      <span class="pill pill-gray">Term 2</span>
+    </div>
+    <div class="course-item">
+      <span class="course-code">MKT203</span>
+      <span class="course-name">Brand Management</span>
+      <span class="course-prof">TBD · Core</span>
+      <span class="pill pill-gray">Term 2</span>
+    </div>
+    <div class="course-item">
+      <span class="course-code">FIN201</span>
+      <span class="course-name">Financial Management</span>
+      <span class="course-prof">TBD · Core</span>
+      <span class="pill pill-gray">Term 2</span>
+    </div>
+  </div>
+
+  <div class="sec-h">Terms 3–4 — Electives (add as announced)</div>
+  <div class="banner"><strong>Update this section</strong> once SPJIMR releases the elective list. Add rows for each elective you plan to take — include professor name, credits, and outline link.</div>
+  <div class="add-row">
+    <input class="add-input" placeholder="Course name (e.g. Digital Marketing Strategy)">
+    <input class="add-input" placeholder="Code" style="max-width:90px">
+    <button class="add-btn">+ Add</button>
+  </div>
+</div>
+
+<!-- ═══════ NOTES ═══════ -->
+<div class="page" id="page-notes">
+  <span class="page-icon">📝</span>
+  <h1 class="page-title">Class Notes</h1>
+  <p class="page-sub">One entry per session. Write during class or within 2 hours after — the gap kills retention.</p>
+
+  <div class="callout">
+    <span class="callout-icon">✍️</span>
+    <div class="callout-text"><strong>Note format to use every session:</strong> Date · Course · Topic → Key concepts (3–5 bullets) → What I didn't understand → Connection to past experience → Follow-up question.</div>
+  </div>
+
+  <div class="sec-h">Recent sessions</div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Date</th><th>Course</th><th>Topic</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr onclick="nav('notes')" style="cursor:pointer">
+          <td style="font-family:var(--mono);font-size:12px">Jun 23</td>
+          <td>Marketing Mgmt</td>
+          <td>Orientation — what is marketing?</td>
+          <td><span class="pill pill-g">Written</span></td>
+        </tr>
+        <tr onclick="nav('notes')" style="cursor:pointer">
+          <td style="font-family:var(--mono);font-size:12px">Jun 24</td>
+          <td>Business Strategy</td>
+          <td>Porter's 5 Forces</td>
+          <td><span class="pill pill-a">Draft</span></td>
+        </tr>
+        <tr onclick="nav('notes')" style="cursor:pointer">
+          <td style="font-family:var(--mono);font-size:12px">Jun 24</td>
+          <td>Fin. Accounting</td>
+          <td>P&L basics</td>
+          <td><span class="pill pill-r">Missing</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="add-row">
+    <input class="add-input" placeholder="Course name">
+    <input class="add-input" placeholder="Session topic">
+    <button class="add-btn">+ New note</button>
+  </div>
+
+  <div class="h2">Note template</div>
+  <div class="banner">
+    <strong>Session:</strong> [Course] · [Date] · [Topic]<br><br>
+    <strong>Key concepts</strong><br>
+    — Concept 1: ...<br>
+    — Concept 2: ...<br>
+    — Concept 3: ...<br><br>
+    <strong>What I didn't fully get:</strong> ...<br>
+    <strong>Connects to my experience:</strong> ...<br>
+    <strong>Follow-up (look up / ask prof):</strong> ...
+  </div>
+</div>
+
+<!-- ═══════ ASSIGNMENTS ═══════ -->
+<div class="page" id="page-assignments">
+  <span class="page-icon">📋</span>
+  <h1 class="page-title">Assignments & Projects</h1>
+  <p class="page-sub">Every deliverable tracked — individual and group. Never miss a deadline.</p>
+
+  <div class="sec-h">Active & upcoming</div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Title</th><th>Course</th><th>Type</th><th>Due</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:500">Market Analysis Report</td>
+          <td>Marketing Mgmt</td>
+          <td><span class="pill pill-b">Individual</span></td>
+          <td style="font-family:var(--mono);font-size:12px">Jul 15</td>
+          <td><span class="pill pill-a">In progress</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:500">Strategy Case Submission</td>
+          <td>Business Strategy</td>
+          <td><span class="pill pill-p">Group</span></td>
+          <td style="font-family:var(--mono);font-size:12px">Jul 20</td>
+          <td><span class="pill pill-gray">Not started</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:500">Financial Statements Quiz</td>
+          <td>Fin. Accounting</td>
+          <td><span class="pill pill-b">Individual</span></td>
+          <td style="font-family:var(--mono);font-size:12px">Jul 10</td>
+          <td><span class="pill pill-r">Urgent</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="add-row">
+    <input class="add-input" placeholder="Assignment title">
+    <input class="add-input" placeholder="Course" style="max-width:160px">
+    <input class="add-input" placeholder="Due date" style="max-width:110px">
+    <button class="add-btn">+ Add</button>
+  </div>
+
+  <div class="sec-h" style="margin-top:24px">Completed</div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Title</th><th>Course</th><th>Grade / Score</th></tr></thead>
+      <tbody>
+        <tr><td style="color:var(--text3)">Nothing completed yet — program hasn't started.</td><td></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════ PRE-READS ═══════ -->
+<div class="page" id="page-prereads">
+  <span class="page-icon">📄</span>
+  <h1 class="page-title">Pre-reads & Cases</h1>
+  <p class="page-sub">Case studies and readings assigned before each class — log your prep and key takeaway here.</p>
+
+  <div class="callout">
+    <span class="callout-icon">📌</span>
+    <div class="callout-text"><strong>Case prep habit:</strong> For every Harvard/IVEY case, write: (1) the central problem in 1 sentence, (2) 2–3 options the protagonist has, (3) your recommended action and why. Takes 15 min and changes how you contribute in class.</div>
+  </div>
+
+  <div class="sec-h">Pre-reads tracker</div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Title</th><th>Course</th><th>Type</th><th>Session date</th><th>Read?</th></tr></thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:500">HBR: What is Strategy? — Porter</td>
+          <td>Business Strategy</td>
+          <td><span class="pill pill-b">Article</span></td>
+          <td style="font-family:var(--mono);font-size:12px">Jun 24</td>
+          <td><span class="pill pill-g">Done ✓</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:500">Kotler Ch 1–3 excerpts</td>
+          <td>Marketing Mgmt</td>
+          <td><span class="pill pill-gray">Chapter</span></td>
+          <td style="font-family:var(--mono);font-size:12px">Jun 23</td>
+          <td><span class="pill pill-g">Done ✓</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:500">Zomato — Market Entry Case (HBS)</td>
+          <td>Business Strategy</td>
+          <td><span class="pill pill-a">Case</span></td>
+          <td style="font-family:var(--mono);font-size:12px">Jun 26</td>
+          <td><span class="pill pill-r">Pending</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="add-row">
+    <input class="add-input" placeholder="Reading / case title">
+    <input class="add-input" placeholder="Course" style="max-width:160px">
+    <input class="add-input" placeholder="Session date" style="max-width:110px">
+    <button class="add-btn">+ Add</button>
+  </div>
+</div>
+
+<!-- ═══════ CASE COMPETITIONS ═══════ -->
+<div class="page" id="page-cases">
+  <span class="page-icon">🏆</span>
+  <h1 class="page-title">Case Competitions</h1>
+  <p class="page-sub">Your consulting runway — track every competition, practice session, and skill milestone.</p>
+
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-val">0</div><div class="stat-lbl">comps entered</div></div>
+    <div class="stat-card"><div class="stat-val">0</div><div class="stat-lbl">cases practiced</div></div>
+    <div class="stat-card"><div class="stat-val">0</div><div class="stat-lbl">podium finishes</div></div>
+    <div class="stat-card"><div class="stat-val">—</div><div class="stat-lbl">avg self-rating</div></div>
+  </div>
+
+  <div class="sec-h">Competitions tracker</div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Competition</th><th>Host</th><th>Type</th><th>Deadline</th><th>Status</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:500">Conquiztador</td><td>SPJIMR</td>
+          <td><span class="pill pill-a">Marketing</span></td>
+          <td style="font-family:var(--mono);font-size:12px">Aug 2025</td>
+          <td><span class="pill pill-gray">Watch</span></td><td>—</td>
+        </tr>
+        <tr>
+          <td style="font-weight:500">L'Oréal Brandstorm</td><td>L'Oréal</td>
+          <td><span class="pill pill-p">Brand</span></td>
+          <td style="font-family:var(--mono);font-size:12px">Jan 2026</td>
+          <td><span class="pill pill-gray">Upcoming</span></td><td>—</td>
+        </tr>
+        <tr>
+          <td style="font-weight:500">Mahindra War Room</td><td>Mahindra</td>
+          <td><span class="pill pill-b">Strategy</span></td>
+          <td style="font-family:var(--mono);font-size:12px">Oct 2025</td>
+          <td><span class="pill pill-gray">Upcoming</span></td><td>—</td>
+        </tr>
+        <tr>
+          <td style="font-weight:500">HUL LIME</td><td>HUL</td>
+          <td><span class="pill pill-g">Marketing</span></td>
+          <td style="font-family:var(--mono);font-size:12px">Nov 2025</td>
+          <td><span class="pill pill-gray">Upcoming</span></td><td>—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="add-row" style="margin-bottom:24px">
+    <input class="add-input" placeholder="Competition name">
+    <input class="add-input" placeholder="Host company" style="max-width:150px">
+    <input class="add-input" placeholder="Deadline" style="max-width:100px">
+    <button class="add-btn">+ Add</button>
+  </div>
+
+  <div class="sec-h">Case practice log</div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Case / framework</th><th>Type</th><th>Date</th><th>With</th><th>Self-rating (1–5)</th><th>Improve</th></tr></thead>
+      <tbody>
+        <tr><td colspan="6" style="color:var(--text3);font-size:12px">No cases logged yet — start practicing in Phase 2 (May).</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec-h">Consulting skill tracker</div>
+  <div class="progress-wrap">
+    <div class="progress-row"><span class="progress-label">Structuring (MECE)</span><div class="progress-bar-bg"><div class="progress-bar" style="width:30%"></div></div><span class="progress-val">30%</span></div>
+    <div class="progress-row"><span class="progress-label">Market sizing</span><div class="progress-bar-bg"><div class="progress-bar" style="width:20%"></div></div><span class="progress-val">20%</span></div>
+    <div class="progress-row"><span class="progress-label">Profitability cases</span><div class="progress-bar-bg"><div class="progress-bar" style="width:15%"></div></div><span class="progress-val">15%</span></div>
+    <div class="progress-row"><span class="progress-label">Slide / deck quality</span><div class="progress-bar-bg"><div class="progress-bar" style="width:25%"></div></div><span class="progress-val">25%</span></div>
+    <div class="progress-row"><span class="progress-label">Presentation delivery</span><div class="progress-bar-bg"><div class="progress-bar" style="width:40%"></div></div><span class="progress-val">40%</span></div>
+  </div>
+</div>
+
+<!-- ═══════ NETWORKING ═══════ -->
+<div class="page" id="page-network">
+  <span class="page-icon">🤝</span>
+  <h1 class="page-title">Networking</h1>
+  <p class="page-sub">Every meaningful contact — alumni, faculty, cohort, industry. Follow-ups surface automatically.</p>
+
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-val">0</div><div class="stat-lbl">total contacts</div></div>
+    <div class="stat-card"><div class="stat-val">0</div><div class="stat-lbl">alumni</div></div>
+    <div class="stat-card"><div class="stat-val">0</div><div class="stat-lbl">industry</div></div>
+    <div class="stat-card"><div class="stat-val">0</div><div class="stat-lbl">follow-ups due</div></div>
+  </div>
+
+  <div class="sec-h">Contacts</div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Name</th><th>Role / Company</th><th>Category</th><th>Warmth</th><th>Last contact</th><th>Follow-up</th></tr></thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:500">—</td>
+          <td colspan="5" style="color:var(--text3);font-size:12px">Add your first contact below — start with SPJIMR alumni on LinkedIn.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="add-row" style="margin-bottom:24px">
+    <input class="add-input" placeholder="Full name">
+    <input class="add-input" placeholder="Company / role">
+    <select class="add-input" style="max-width:130px">
+      <option>SPJIMR Alumni</option>
+      <option>Cohort</option>
+      <option>Faculty</option>
+      <option>Industry</option>
+      <option>Consulting</option>
+    </select>
+    <button class="add-btn">+ Add</button>
+  </div>
+
+  <div class="sec-h">Events & touchpoints</div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Event</th><th>Date</th><th>People to meet</th><th>Outcome</th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:500">SPJIMR Orientation</td><td style="font-family:var(--mono);font-size:12px">Jun 22, 2025</td><td>Cohort + Faculty</td><td><span class="pill pill-a">Upcoming</span></td></tr>
+        <tr><td style="font-weight:500">Industry Conclave</td><td style="font-family:var(--mono);font-size:12px">TBD</td><td>Alumni + Industry</td><td><span class="pill pill-gray">Watch</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <span class="callout-icon">🎯</span>
+    <div class="callout-text"><strong>Network target:</strong> 5 meaningful alumni conversations before Day 1. 1 industry connect per month during the program. Every conversation logged here within 24 hrs with what you talked about and the follow-up date.</div>
+  </div>
+</div>
+
+<!-- ═══════ PERSONAL BRAND ═══════ -->
+<div class="page" id="page-brand">
+  <span class="page-icon">📣</span>
+  <h1 class="page-title">Personal Brand</h1>
+  <p class="page-sub">Your public narrative — LinkedIn, content, positioning. Psychology × Marketing × Research is your angle.</p>
+
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-val">0</div><div class="stat-lbl">posts published</div></div>
+    <div class="stat-card"><div class="stat-val">—</div><div class="stat-lbl">avg engagement</div></div>
+    <div class="stat-card"><div class="stat-val">0</div><div class="stat-lbl">in queue</div></div>
+    <div class="stat-card"><div class="stat-val">0</div><div class="stat-lbl">ideas banked</div></div>
+  </div>
+
+  <div class="sec-h">Brand positioning (your north star)</div>
+  <div class="banner">
+    <strong>Who I am in one line:</strong> Psychology-trained market researcher, now building a marketing + consulting career at SPJIMR — thinking about why consumers do what they do.<br><br>
+    <strong>3 content pillars:</strong><br>
+    1. Psychology × Marketing — the science behind why campaigns work<br>
+    2. Research Insider — what market data actually tells you (and what it hides)<br>
+    3. MBA in real time — an honest, specific look at PGDM life at SPJIMR
+  </div>
+
+  <div class="sec-h">Content pipeline</div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Post idea / title</th><th>Pillar</th><th>Stage</th><th>Publish date</th><th>Impressions</th></tr></thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:500">What 2 years of market research taught me about buyer psychology</td>
+          <td><span class="pill pill-p">Research</span></td>
+          <td><span class="pill pill-a">Drafting</span></td>
+          <td style="font-family:var(--mono);font-size:12px">Apr 11</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td style="font-weight:500">Why I chose SPJIMR for marketing</td>
+          <td><span class="pill pill-b">MBA journey</span></td>
+          <td><span class="pill pill-gray">Idea</span></td>
+          <td>—</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td style="font-weight:500">Cialdini's 6 principles — mapped to an Indian brand</td>
+          <td><span class="pill pill-p">Psych × Mktg</span></td>
+          <td><span class="pill pill-gray">Idea</span></td>
+          <td>—</td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="add-row">
+    <input class="add-input" placeholder="Post idea or title">
+    <select class="add-input" style="max-width:160px">
+      <option>Psych × Marketing</option>
+      <option>Research Insider</option>
+      <option>MBA Journey</option>
+      <option>Consulting</option>
+    </select>
+    <button class="add-btn">+ Add idea</button>
+  </div>
+</div>
+
+<!-- ═══════ EXCHANGE ═══════ -->
+<div class="page" id="page-exchange">
+  <span class="page-icon">✈️</span>
+  <h1 class="page-title">Exchange Semester</h1>
+  <p class="page-sub">Research, shortlist, apply, and track your international exchange — you've already done this once (HK), use that story.</p>
+
+  <div class="callout">
+    <span class="callout-icon">🗓</span>
+    <div class="callout-text"><strong>Timeline:</strong> Exchange applications at SPJIMR typically open in Term 2 (Sep–Dec 2025). Start researching now. Your Lingnan (HK) experience is your differentiator — it shows you can adapt and perform abroad.</div>
+  </div>
+
+  <div class="sec-h">University shortlist</div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>University</th><th>Country</th><th>Strength</th><th>SPJIMR partner?</th><th>My interest</th></tr></thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:500">ESADE Business School</td><td>Spain</td>
+          <td>Marketing + Strategy</td><td><span class="pill pill-g">Yes</span></td>
+          <td><span class="pill pill-g">High ★★★</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:500">HEC Paris</td><td>France</td>
+          <td>Luxury + Brand Mgmt</td><td><span class="pill pill-a">Verify</span></td>
+          <td><span class="pill pill-g">High ★★★</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:500">NUS Business School</td><td>Singapore</td>
+          <td>Asia + Marketing</td><td><span class="pill pill-a">Verify</span></td>
+          <td><span class="pill pill-a">Medium ★★</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:500">Mannheim Business School</td><td>Germany</td>
+          <td>Analytics + B2B Mktg</td><td><span class="pill pill-g">Yes</span></td>
+          <td><span class="pill pill-a">Medium ★★</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="add-row" style="margin-bottom:24px">
+    <input class="add-input" placeholder="University name">
+    <input class="add-input" placeholder="Country" style="max-width:120px">
+    <button class="add-btn">+ Add</button>
+  </div>
+
+  <div class="h2">Application checklist</div>
+  <div class="todo-list">
+    <div class="todo-item" onclick="toggleTodo(this)">
+      <div class="todo-cb"></div>
+      <div class="todo-text">Confirm SPJIMR's exchange partner list with PGP office</div>
+      <span class="todo-tag tag-b">Research</span>
+    </div>
+    <div class="todo-item" onclick="toggleTodo(this)">
+      <div class="todo-cb"></div>
+      <div class="todo-text">Shortlist to 3 universities with clear reasoning</div>
+      <span class="todo-tag tag-b">Research</span>
+    </div>
+    <div class="todo-item" onclick="toggleTodo(this)">
+      <div class="todo-cb"></div>
+      <div class="todo-text">Draft exchange motivation essay (use Lingnan + agency experience)</div>
+      <span class="todo-tag tag-a">Writing</span>
+    </div>
+    <div class="todo-item" onclick="toggleTodo(this)">
+      <div class="todo-cb"></div>
+      <div class="todo-text">Maintain CGPA above cutoff (check requirement with SPJIMR office)</div>
+      <span class="todo-tag tag-r">Academic</span>
+    </div>
+    <div class="todo-item" onclick="toggleTodo(this)">
+      <div class="todo-cb"></div>
+      <div class="todo-text">Connect with past SPJIMR exchange students on LinkedIn</div>
+      <span class="todo-tag tag-g">Network</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ PRE-PROGRAM PREP ═══════ -->
+<div class="page" id="page-preptrack">
+  <span class="page-icon">🗓</span>
+  <h1 class="page-title">Pre-program Prep</h1>
+  <p class="page-sub">Your 83-day runway before June 22 — 3 phases, daily discipline.</p>
+
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-val" id="prep-countdown">83</div><div class="stat-lbl">days left</div></div>
+    <div class="stat-card"><div class="stat-val">1</div><div class="stat-lbl">of 3 phases</div></div>
+    <div class="stat-card"><div class="stat-val">4+</div><div class="stat-lbl">hrs/day target</div></div>
+    <div class="stat-card"><div class="stat-val">4</div><div class="stat-lbl">books in plan</div></div>
+  </div>
+
+  <div class="sec-h">Phase progress</div>
+  <div class="progress-wrap">
+    <div class="progress-row"><span class="progress-label">Phase 1 · Foundation</span><div class="progress-bar-bg"><div class="progress-bar" style="width:10%"></div></div><span class="progress-val">10%</span></div>
+    <div class="progress-row"><span class="progress-label">Phase 2 · Sharpen</span><div class="progress-bar-bg"><div class="progress-bar" style="width:0%"></div></div><span class="progress-val">0%</span></div>
+    <div class="progress-row"><span class="progress-label">Phase 3 · Launch ready</span><div class="progress-bar-bg"><div class="progress-bar" style="width:0%"></div></div><span class="progress-val">0%</span></div>
+  </div>
+
+  <div class="sec-h">Reading list</div>
+  <div class="course-list">
+    <div class="course-item">
+      <span class="course-code" style="width:70px">Phase 1</span>
+      <span class="course-name">Good Strategy Bad Strategy — Rumelt</span>
+      <span class="course-prof">Strategy · Week 1</span>
+      <span class="pill pill-a">Reading</span>
+    </div>
+    <div class="course-item">
+      <span class="course-code" style="width:70px">Phase 1</span>
+      <span class="course-name">Marketing Management — Kotler (key chapters)</span>
+      <span class="course-prof">Marketing · Week 2</span>
+      <span class="pill pill-gray">Queued</span>
+    </div>
+    <div class="course-item">
+      <span class="course-code" style="width:70px">Phase 2</span>
+      <span class="course-name">Case in Point — Cosentino</span>
+      <span class="course-prof">Consulting · Week 3</span>
+      <span class="pill pill-gray">Queued</span>
+    </div>
+    <div class="course-item">
+      <span class="course-code" style="width:70px">Phase 1</span>
+      <span class="course-name">Influence — Cialdini</span>
+      <span class="course-prof">Psychology × Marketing · Week 4</span>
+      <span class="pill pill-gray">Queued</span>
+    </div>
+  </div>
+
+  <div class="h2" style="margin-top:24px">Daily log</div>
+  <div class="callout">
+    <span class="callout-icon">📊</span>
+    <div class="callout-text">Log each day below — 5 checkboxes. At end of week, count your score out of 35. Track the trend, not the individual day.</div>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Date</th><th>Read ✓</th><th>Deep work ✓</th><th>Workout ✓</th><th>Notion log ✓</th><th>Network ✓</th><th>Score</th></tr></thead>
+      <tbody>
+        <tr><td style="font-family:var(--mono);font-size:12px">Apr 1</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td style="font-family:var(--mono)">0/5</td></tr>
+        <tr><td style="font-family:var(--mono);font-size:12px">Apr 2</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td style="font-family:var(--mono)">0/5</td></tr>
+        <tr><td style="font-family:var(--mono);font-size:12px">Apr 3</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td style="font-family:var(--mono)">0/5</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════ HEALTH & HABITS ═══════ -->
+<div class="page" id="page-health">
+  <span class="page-icon">💪</span>
+  <h1 class="page-title">Health & Habits</h1>
+  <p class="page-sub">Physical health is a competitive advantage in an intense MBA. Build the routine before you arrive.</p>
+
+  <div class="sec-h">Weekly habit grid</div>
+  <div class="table-wrap">
+    <table class="data-table" id="habit-table">
+      <thead>
+        <tr>
+          <th>Habit</th>
+          <th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th>
+          <th>Week %</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:500;font-size:13px">Workout / movement</td>
+          <td id="h00" onclick="toggleHabit('h00')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h01" onclick="toggleHabit('h01')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h02" onclick="toggleHabit('h02')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h03" onclick="toggleHabit('h03')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h04" onclick="toggleHabit('h04')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h05" onclick="toggleHabit('h05')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h06" onclick="toggleHabit('h06')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="hpct0" style="font-family:var(--mono);font-size:12px">0%</td>
+        </tr>
+        <tr>
+          <td style="font-weight:500;font-size:13px">Morning read</td>
+          <td id="h10" onclick="toggleHabit('h10')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h11" onclick="toggleHabit('h11')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h12" onclick="toggleHabit('h12')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h13" onclick="toggleHabit('h13')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h14" onclick="toggleHabit('h14')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h15" onclick="toggleHabit('h15')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h16" onclick="toggleHabit('h16')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="hpct1" style="font-family:var(--mono);font-size:12px">0%</td>
+        </tr>
+        <tr>
+          <td style="font-weight:500;font-size:13px">No phone before 9am</td>
+          <td id="h20" onclick="toggleHabit('h20')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h21" onclick="toggleHabit('h21')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h22" onclick="toggleHabit('h22')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h23" onclick="toggleHabit('h23')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h24" onclick="toggleHabit('h24')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h25" onclick="toggleHabit('h25')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h26" onclick="toggleHabit('h26')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="hpct2" style="font-family:var(--mono);font-size:12px">0%</td>
+        </tr>
+        <tr>
+          <td style="font-weight:500;font-size:13px">Sleep by midnight</td>
+          <td id="h30" onclick="toggleHabit('h30')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h31" onclick="toggleHabit('h31')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h32" onclick="toggleHabit('h32')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h33" onclick="toggleHabit('h33')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h34" onclick="toggleHabit('h34')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h35" onclick="toggleHabit('h35')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="h36" onclick="toggleHabit('h36')" style="cursor:pointer;text-align:center">☐</td>
+          <td id="hpct3" style="font-family:var(--mono);font-size:12px">0%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <span class="callout-icon">🏃</span>
+    <div class="callout-text"><strong>Recommended routine:</strong> 45-min workout (weights or run) 5x per week. This is non-negotiable through the MBA — it's the one habit that keeps your energy and focus high when everything else is demanding. Build it before June 22 so it's automatic by the time the stress arrives.</div>
+  </div>
+</div>
+
+</div><!-- end main -->
+
+<script>
+function nav(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pg = document.getElementById('page-' + page);
+  if (pg) pg.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + page + "'")) {
+      n.classList.add('active');
+    }
+  });
+  document.querySelector('.main').scrollTo(0, 0);
+}
+
+function toggleTodo(el) {
+  el.classList.toggle('done');
+}
+
+const habitState = {};
+function toggleHabit(id) {
+  habitState[id] = !habitState[id];
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = habitState[id] ? '✓' : '☐';
+  el.style.color = habitState[id] ? 'var(--accent)' : '';
+  const row = parseInt(id[1]);
+  let count = 0;
+  for (let d = 0; d < 7; d++) {
+    if (habitState['h' + row + d]) count++;
+  }
+  const pct = document.getElementById('hpct' + row);
+  if (pct) pct.textContent = Math.round(count / 7 * 100) + '%';
+  pct.style.color = count >= 5 ? 'var(--accent)' : count >= 3 ? 'var(--amber)' : 'var(--text3)';
+}
+
+function addTodo() {
+  const input = document.getElementById('todo-input');
+  const tagSel = document.getElementById('todo-tag-sel');
+  const text = input.value.trim();
+  if (!text) return;
+  const tagMap = {'tag-g':'Prep','tag-b':'Habits','tag-a':'Academic','tag-p':'Brand','tag-r':'Deadline'};
+  const cls = tagSel.value;
+  const label = tagMap[cls] || 'Task';
+  const item = document.createElement('div');
+  item.className = 'todo-item';
+  item.setAttribute('onclick', 'toggleTodo(this)');
+  item.innerHTML = `<div class="todo-cb"></div><div class="todo-text">${text}</div><span class="todo-tag ${cls}">${label}</span>`;
+  document.getElementById('all-todos').appendChild(item);
+  input.value = '';
+}
+
+const start = new Date('2025-06-22');
+const today = new Date();
+const days = Math.max(0, Math.ceil((start - today) / 86400000));
+['countdown','prep-countdown'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.textContent = days;
+});
+</script>
+
+</body>
+</html>
